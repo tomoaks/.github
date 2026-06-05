@@ -1,0 +1,35 @@
+# .github/workflows/auto-assign-copilot.yml
+#
+# Automatically assigns Copilot as the assignee on new issues
+# so the Coding Agent picks them up and generates PRs.
+#
+# To use across all repos:
+#   1. Create a special repo: <your-account>/.github
+#   2. Place this file at .github/workflows/auto-assign-copilot.yml
+#   3. It will apply to ALL repos in your account that don't override it
+#
+# Or place it in each individual repo's .github/workflows/ directory.
+
+name: Auto-assign Copilot to Issues
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  assign-copilot:
+    runs-on: ubuntu-latest
+    # Optional: only assign if a specific label is present
+    # Remove the 'if' line to assign on ALL new issues
+    if: contains(github.event.issue.labels.*.name, 'copilot')
+    steps:
+      - name: Assign Copilot to issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.addAssignees({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              assignees: ['copilot']
+            });
